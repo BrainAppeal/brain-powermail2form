@@ -81,8 +81,13 @@ final readonly class FinisherConverter
         }
 
         $recipients = $this->parseRecipients($plugin->receiverEmail, $plugin->receiverName, $context, 'receiver email');
+        if ($recipients === [] && $context->options->defaultReceivers !== []) {
+            // powermail falls back to the TypoScript default receiver when the plugin has none
+            $recipients = array_fill_keys($context->options->defaultReceivers, $plugin->receiverName);
+            $context->addWarning(sprintf('No receiver email address configured in the plugin; default receiver(s) %s used (--default-receiver).', implode(', ', $context->options->defaultReceivers)));
+        }
         if ($recipients === []) {
-            $context->addWarning('No valid receiver email address configured; EmailToReceiver finisher was not created.');
+            $context->addWarning('No valid receiver email address configured; EmailToReceiver finisher was not created (powermail used its TypoScript default receiver, see --default-receiver).');
             return null;
         }
 
@@ -209,7 +214,7 @@ final readonly class FinisherConverter
         if ($context->senderEmailIdentifier === null) {
             return [];
         }
-        $name = $context->senderNameIdentifier !== null ? '{' . $context->senderNameIdentifier . '}' : '';
+        $name = implode(' ', array_map(static fn(string $identifier): string => '{' . $identifier . '}', $context->senderNameIdentifiers));
         return ['{' . $context->senderEmailIdentifier . '}' => $name];
     }
 

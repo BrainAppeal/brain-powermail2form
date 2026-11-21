@@ -36,6 +36,7 @@ final class FinisherConverterTest extends TestCase
         $context->mapMarker('e_mail', 'email');
         $context->senderEmailIdentifier = 'email';
         $context->senderNameIdentifier = 'name';
+        $context->senderNameIdentifiers = ['name'];
 
         $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
 
@@ -119,6 +120,31 @@ final class FinisherConverterTest extends TestCase
 
         self::assertSame('noreply@example.com', $finishers[0]['options']['senderAddress']);
         self::assertStringContainsString('--sender-address', implode("\n", $context->getWarnings()));
+    }
+
+    public function testDefaultReceiverIsUsedForPluginsWithoutReceiver(): void
+    {
+        $plugin = TestFactory::plugin(['receiver' => ['email' => '', 'name' => 'Team', 'subject' => 'x']]);
+        $context = TestFactory::context(null, $plugin, new MigrationOptions(senderAddress: 'noreply@site.test', defaultReceivers: ['default@site.test']));
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['default@site.test' => 'Team'], $finishers[0]['options']['recipients']);
+        self::assertStringContainsString('default receiver', implode("\n", $context->getWarnings()));
+    }
+
+    public function testSeveralSenderNameFieldsAreJoined(): void
+    {
+        $plugin = TestFactory::plugin(['receiver' => ['email' => 'a@b.test', 'subject' => 'x'], 'sender' => ['subject' => 'Danke', 'email' => 'a@b.test']]);
+        $context = TestFactory::context(null, $plugin);
+        $context->mapMarker('email', 'email');
+        $context->senderEmailIdentifier = 'email';
+        $context->senderNameIdentifiers = ['vorname', 'nachname'];
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['{email}' => '{vorname} {nachname}'], $finishers[0]['options']['replyToRecipients']);
+        self::assertSame(['{email}' => '{vorname} {nachname}'], $finishers[1]['options']['recipients']);
     }
 
     public function testPlaceholderRecipientsAreAccepted(): void

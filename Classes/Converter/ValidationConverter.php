@@ -119,12 +119,12 @@ final class ValidationConverter
                 $element['validators'][] = ['identifier' => 'NumberRange', 'options' => ['minimum' => $range[0], 'maximum' => $range[1]]];
                 break;
             case self::VALIDATION_LENGTH:
-                $range = $this->parseRange($configuration);
+                $range = $this->parseLength($configuration);
                 if ($range === null) {
                     $context->addWarning(sprintf('validation "Length" with invalid configuration "%s" skipped.', $configuration), $field);
                     break;
                 }
-                $element['validators'][] = ['identifier' => 'StringLength', 'options' => ['minimum' => (int)$range[0], 'maximum' => (int)$range[1]]];
+                $element['validators'][] = ['identifier' => 'StringLength', 'options' => ['minimum' => $range[0], 'maximum' => $range[1]]];
                 break;
             case self::VALIDATION_PATTERN:
                 if ($configuration === '') {
@@ -158,6 +158,27 @@ final class ValidationConverter
             return null;
         }
         return [$parts[0] + 0, $parts[1] + 0];
+    }
+
+    /**
+     * powermail accepts "min,max" as well as a single maximum length (minimum 1); editors often add text like "2000 Zeichen".
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    private function parseLength(string $configuration): ?array
+    {
+        $parts = array_map('trim', explode(',', $configuration));
+        $numbers = [];
+        foreach ($parts as $part) {
+            if (preg_match('/\\d+/', $part, $matches)) {
+                $numbers[] = (int)$matches[0];
+            }
+        }
+        if ($numbers === [] || count($numbers) > 2) {
+            return null;
+        }
+        // single value: powermail treats it as maximum with a minimum of 1
+        return count($numbers) === 1 ? [1, $numbers[0]] : [$numbers[0], $numbers[1]];
     }
 
     /**

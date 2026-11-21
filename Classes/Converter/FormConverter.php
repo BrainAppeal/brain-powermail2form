@@ -33,7 +33,7 @@ final readonly class FormConverter
             $context->addWarning('The powermail form is hidden.');
         }
         if ($form->hasTranslations()) {
-            $context->addWarning('The powermail form has localized records. EXT:form does not support record based translations; translations were not migrated.');
+            $context->addWarning('The powermail form has localized records. EXT:form itself has no record based translations; they are only migrated when an extension handling AfterFormMigratedEvent (e.g. brain_form_storage) is installed.');
         }
         foreach ($form->getAllFields() as $field) {
             if ($field->createFromTyposcript !== '') {

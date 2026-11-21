@@ -30,6 +30,9 @@ final class ConversionContext
     public ?string $senderEmailIdentifier = null;
     public ?string $senderNameIdentifier = null;
 
+    /** @var list<string> all elements flagged as "sender name" (powermail joins them with a space) */
+    public array $senderNameIdentifiers = [];
+
     public function __construct(
         public readonly PowermailForm $form,
         public readonly ?PluginConfiguration $plugin,

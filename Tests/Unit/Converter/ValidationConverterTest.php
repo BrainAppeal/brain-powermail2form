@@ -25,6 +25,7 @@ final class ValidationConverterTest extends TestCase
         yield 'max number' => [7, '9.5', 'Text', [['identifier' => 'NumberRange', 'options' => ['maximum' => 9.5]]]];
         yield 'range' => [8, '1,10', 'Text', [['identifier' => 'NumberRange', 'options' => ['minimum' => 1, 'maximum' => 10]]]];
         yield 'length' => [9, '2, 8', 'Text', [['identifier' => 'StringLength', 'options' => ['minimum' => 2, 'maximum' => 8]]]];
+        yield 'length single maximum with text' => [9, '2000 Zeichen', 'Text', [['identifier' => 'StringLength', 'options' => ['minimum' => 1, 'maximum' => 2000]]]];
         yield 'pattern without delimiters' => [10, '^[a-z]+$', 'Text', [['identifier' => 'RegularExpression', 'options' => ['regularExpression' => '~^[a-z]+$~']]]];
         yield 'pattern with delimiters' => [10, '/^[a-z]+$/i', 'Text', [['identifier' => 'RegularExpression', 'options' => ['regularExpression' => '/^[a-z]+$/i']]]];
     }

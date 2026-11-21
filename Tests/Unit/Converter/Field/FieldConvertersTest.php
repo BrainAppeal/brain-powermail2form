@@ -44,9 +44,11 @@ final class FieldConvertersTest extends TestCase
 
         $registry->convert(TestFactory::field(['marker' => 'e_mail', 'sender_email' => 1, 'validation' => 1]), $context);
         $registry->convert(TestFactory::field(['marker' => 'name', 'sender_name' => 1]), $context);
+        $registry->convert(TestFactory::field(['marker' => 'nachname', 'sender_name' => 1]), $context);
 
         self::assertSame('e_mail', $context->senderEmailIdentifier);
         self::assertSame('name', $context->senderNameIdentifier);
+        self::assertSame(['name', 'nachname'], $context->senderNameIdentifiers);
     }
 
     public function testDuplicateMarkersGetUniqueIdentifiers(): void

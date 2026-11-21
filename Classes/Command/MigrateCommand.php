@@ -44,6 +44,7 @@ final class MigrateCommand extends Command
             ->addOption('sender-name', null, InputOption::VALUE_REQUIRED, 'From name for mails to the receiver (default: $GLOBALS[TYPO3_CONF_VARS][MAIL][defaultMailFromName])')
             ->addOption('upload-folder', null, InputOption::VALUE_REQUIRED, 'saveToFileMount for file upload elements', '1:/user_upload/')
             ->addOption('mime-types', null, InputOption::VALUE_REQUIRED, 'Comma separated allowed mime types for file upload elements', 'application/pdf,image/jpeg,image/png')
+            ->addOption('default-receiver', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Receiver email address(es) for plugins without receiver (powermail used its TypoScript default receiver)')
             ->addOption('summary-label', null, InputOption::VALUE_REQUIRED, 'Label of the summary page created for powermail "confirmation page"', 'Summary')
             ->addOption('storage', null, InputOption::VALUE_REQUIRED, 'EXT:form storage type identifier', 'database')
             ->addOption('storage-location', null, InputOption::VALUE_REQUIRED, 'Storage location (pid for database storage, folder like "1:/forms/" for file mounts)', '0')
@@ -87,6 +88,7 @@ final class MigrateCommand extends Command
             storage: (string)$input->getOption('storage'),
             storageLocation: (string)$input->getOption('storage-location'),
             summaryPageLabel: (string)$input->getOption('summary-label'),
+            defaultReceivers: array_values(array_filter(array_map('trim', (array)$input->getOption('default-receiver')), static fn(string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)),
         );
 
         $io->title($options->dryRun ? 'powermail => EXT:form migration (dry run)' : 'powermail => EXT:form migration');

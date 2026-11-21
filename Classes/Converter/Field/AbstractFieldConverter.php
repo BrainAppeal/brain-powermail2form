@@ -50,11 +50,8 @@ abstract class AbstractFieldConverter implements FieldConverterInterface
             }
         }
         if ($field->senderName) {
-            if ($context->senderNameIdentifier === null) {
-                $context->senderNameIdentifier = $identifier;
-            } else {
-                $context->addWarning('is flagged as additional "sender name" field; only the first one is used for the sender name.', $field);
-            }
+            $context->senderNameIdentifier ??= $identifier;
+            $context->senderNameIdentifiers[] = $identifier;
         }
         if ($field->feuserValue !== '') {
             $context->addWarning(sprintf('prefill from frontend user property "%s" is not supported.', $field->feuserValue), $field);
