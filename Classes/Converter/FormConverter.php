@@ -80,7 +80,7 @@ final readonly class FormConverter
 
         $event = $this->eventDispatcher->dispatch(new AfterFormDefinitionConvertedEvent($form, $plugin, $definition, $context));
 
-        return new ConversionResult($event->getDefinition(), $context->getWarnings());
+        return new ConversionResult($event->getDefinition(), $context->getWarnings(), $context->getMarkerMap(), $context->getPageIdentifierMap());
     }
 
     /**
@@ -91,8 +91,10 @@ final readonly class FormConverter
     {
         $renderables = [];
         foreach ($pages as $index => $page) {
+            $pageIdentifier = $context->reserveIdentifier('page-' . ($index + 1));
+            $context->mapPage($page->uid, $pageIdentifier);
             $renderables[] = [
-                'identifier' => $context->reserveIdentifier('page-' . ($index + 1)),
+                'identifier' => $pageIdentifier,
                 'type' => 'Page',
                 'label' => $page->title !== '' ? $page->title : 'Page ' . ($index + 1),
                 'renderables' => $this->convertFields($page, $context),
@@ -113,11 +115,14 @@ final readonly class FormConverter
         $pageIdentifier = $context->reserveIdentifier('page-1');
         $elements = [];
         if (count($pages) === 1) {
+            $context->mapPage($pages[0]->uid, $pageIdentifier);
             $elements = $this->convertFields($pages[0], $context);
         } else {
             foreach ($pages as $index => $page) {
+                $fieldsetIdentifier = $context->reserveIdentifier('fieldset-' . ($index + 1));
+                $context->mapPage($page->uid, $fieldsetIdentifier);
                 $elements[] = [
-                    'identifier' => $context->reserveIdentifier('fieldset-' . ($index + 1)),
+                    'identifier' => $fieldsetIdentifier,
                     'type' => 'Fieldset',
                     'label' => $page->title,
                     'renderables' => $this->convertFields($page, $context),

@@ -28,7 +28,7 @@ final class ValidationConverter
     private const PATTERN_LETTERS = '/^[\p{L}\s\-]*$/u';
 
     /** NotEmpty validator error codes (TYPO3\CMS\Extbase\Validation\Validator\NotEmptyValidator) */
-    private const NOT_EMPTY_ERROR_CODES = [1221560910, 1221560718, 1347992400];
+    public const NOT_EMPTY_ERROR_CODES = [1221560910, 1221560718, 1347992400];
 
     /**
      * Adds NotEmpty validator (+ custom error message) when the powermail field is mandatory.

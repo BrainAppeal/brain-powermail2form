@@ -233,7 +233,9 @@ final readonly class MigrationService
                 $definition,
                 $entry->persistenceIdentifier,
                 $pluginUids,
-                $options->dryRun
+                $options->dryRun,
+                $result->markerMap,
+                $result->pageIdentifierMap
             ));
         } catch (\Throwable $exception) {
             $entry->status = MigrationReportEntry::STATUS_ERROR;

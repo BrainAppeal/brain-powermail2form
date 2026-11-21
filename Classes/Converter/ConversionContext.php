@@ -23,6 +23,9 @@ final class ConversionContext
     /** @var list<string> */
     private array $warnings = [];
 
+    /** @var array<int, string> powermail page uid => Page/Fieldset element identifier */
+    private array $pageIdentifierMap = [];
+
     public ?string $submitButtonLabel = null;
     public ?string $senderEmailIdentifier = null;
     public ?string $senderNameIdentifier = null;
@@ -66,6 +69,19 @@ final class ConversionContext
         if ($marker !== '') {
             $this->markerMap[$marker] = $identifier;
         }
+    }
+
+    public function mapPage(int $pageUid, string $identifier): void
+    {
+        $this->pageIdentifierMap[$pageUid] = $identifier;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getPageIdentifierMap(): array
+    {
+        return $this->pageIdentifierMap;
     }
 
     public function getIdentifierForMarker(string $marker): ?string
