@@ -36,6 +36,7 @@ replaces their FlexForm; the powermail records themselves are not touched.
 | `--skip-content` | Create form definitions, leave `tt_content` untouched |
 | `--conflict=override\|duplicate\|first` | See "Plugins with different mail settings" (default `override`) |
 | `--sender-address`, `--sender-name` | From address/name of the mail to the receiver (default: `$GLOBALS['TYPO3_CONF_VARS']['MAIL']['defaultMailFrom*']`) |
+| `--default-receiver=<email>` (repeatable) | Receiver address(es) for plugins without receiver email (powermail used its TypoScript default receiver) |
 | `--upload-folder` | `saveToFileMount` of file upload elements (default `1:/user_upload/`) |
 | `--mime-types` | Allowed mime types of file upload elements (default `application/pdf,image/jpeg,image/png`) |
 | `--summary-label` | Label of the summary page created for powermail's "confirmation page" (default `Summary`) |
@@ -86,7 +87,8 @@ Mandatory fields get a `NotEmpty` validator (custom "mandatory text" becomes
 `fluidAdditionalAttributes.placeholder`, `elementDescription` and `defaultValue`.
 
 powermail validation 1–10 is mapped to `EmailAddress`, `RegularExpression` (URL, phone,
-letters only, pattern), `Number`, `NumberRange` (min, max, range) and `StringLength`.
+letters only, pattern), `Number`, `NumberRange` (min, max, range) and `StringLength`
+(`min,max` or a single maximum, trailing text such as "2000 Zeichen" is ignored).
 
 ### Mail settings (plugin FlexForm → finishers)
 
@@ -95,7 +97,7 @@ The plugin settings are converted into finishers:
 
 | powermail plugin | EXT:form finisher |
 | --- | --- |
-| Receiver: email list, name, subject, body, attachment | `EmailToReceiver` (`recipients`, `subject`, `message`, `attachUploads`); reply-to = the fields flagged as "sender email"/"sender name" |
+| Receiver: email list, name, subject, body, attachment | `EmailToReceiver` (`recipients`, `subject`, `message`, `attachUploads`); reply-to = the field flagged as "sender email", name = all fields flagged as "sender name" joined with a space |
 | Sender: email, name, subject, body, attachment | `EmailToSender` to the field flagged as "sender email" |
 | Thank you page: redirect (`t3://page?uid=…`) | `Redirect` |
 | Thank you page: text (no redirect) | `Confirmation` |
