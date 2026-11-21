@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BrainAppeal\Powermail2form\Converter;
+
+use BrainAppeal\Powermail2form\Domain\Dto\MigrationOptions;
+use BrainAppeal\Powermail2form\Domain\Dto\PluginConfiguration;
+use BrainAppeal\Powermail2form\Domain\Dto\PowermailField;
+use BrainAppeal\Powermail2form\Domain\Dto\PowermailForm;
+
+/**
+ * Mutable state collected while converting one powermail form.
+ */
+final class ConversionContext
+{
+    /** @var array<string, true> */
+    private array $usedIdentifiers = [];
+
+    /** @var array<string, string> powermail marker => EXT:form element identifier */
+    private array $markerMap = [];
+
+    /** @var list<string> */
+    private array $warnings = [];
+
+    public ?string $submitButtonLabel = null;
+    public ?string $senderEmailIdentifier = null;
+    public ?string $senderNameIdentifier = null;
+
+    public function __construct(
+        public readonly PowermailForm $form,
+        public readonly ?PluginConfiguration $plugin,
+        public readonly MigrationOptions $options,
+    ) {}
+
+    public function addWarning(string $message, ?PowermailField $field = null): void
+    {
+        $this->warnings[] = $field === null ? $message : ucfirst($field->describe()) . ': ' . $message;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getWarnings(): array
+    {
+        return $this->warnings;
+    }
+
+    /**
+     * Reserves a unique element identifier, appending a numeric suffix on collisions.
+     */
+    public function reserveIdentifier(string $identifier): string
+    {
+        $candidate = $identifier;
+        $counter = 1;
+        while (isset($this->usedIdentifiers[$candidate])) {
+            $counter++;
+            $candidate = $identifier . '-' . $counter;
+        }
+        $this->usedIdentifiers[$candidate] = true;
+        return $candidate;
+    }
+
+    public function mapMarker(string $marker, string $identifier): void
+    {
+        if ($marker !== '') {
+            $this->markerMap[$marker] = $identifier;
+        }
+    }
+
+    public function getIdentifierForMarker(string $marker): ?string
+    {
+        return $this->markerMap[$marker] ?? null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getMarkerMap(): array
+    {
+        return $this->markerMap;
+    }
+}

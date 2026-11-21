@@ -1,0 +1,46 @@
+{
+  "name": "brainappeal/powermail2form",
+  "description": "Migrates powermail forms and powermail plugins to TYPO3 EXT:form definitions and form plugins",
+  "type": "typo3-cms-extension",
+  "keywords": [
+    "TYPO3 CMS",
+    "powermail",
+    "form",
+    "migration",
+    "Brain Appeal"
+  ],
+  "homepage": "https://www.brain-appeal.com/",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Brain Appeal",
+      "email": "dev-admin@brain-appeal.com",
+      "homepage": "https://www.brain-appeal.com/",
+      "role": "Company"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-form": "^14.3",
+    "symfony/yaml": "^7.0"
+  },
+  "suggest": {
+    "brainappeal/form-storage": "Structured database storage with record based translations for EXT:form. Enables the migration of translated powermail forms."
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "brain_powermail2form"
+    }
+  },
+  "autoload": {
+    "psr-4": {
+      "BrainAppeal\\Powermail2form\\": "Classes/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "BrainAppeal\\Powermail2form\\Tests\\": "Tests/"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BrainAppeal\Powermail2form\Converter\Field;
+
+use BrainAppeal\Powermail2form\Converter\ConversionContext;
+use BrainAppeal\Powermail2form\Domain\Dto\PowermailField;
+
+final class HiddenFieldConverter extends AbstractFieldConverter
+{
+    protected function getSupportedTypes(): array
+    {
+        return ['hidden'];
+    }
+
+    public function convert(PowermailField $field, ConversionContext $context): array
+    {
+        $element = $this->createElement($field, $context, 'Hidden');
+        return $this->applyDefaultValue($field, $element);
+    }
+}

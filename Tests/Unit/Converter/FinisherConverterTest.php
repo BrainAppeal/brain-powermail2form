@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace BrainAppeal\Powermail2form\Tests\Unit\Converter;
+
+use BrainAppeal\Powermail2form\Converter\FinisherConverter;
+use BrainAppeal\Powermail2form\Converter\MarkerReplacer;
+use BrainAppeal\Powermail2form\Domain\Dto\MigrationOptions;
+use BrainAppeal\Powermail2form\Tests\Unit\Fixtures\TestFactory;
+use PHPUnit\Framework\TestCase;
+
+final class FinisherConverterTest extends TestCase
+{
+    public function testFullPluginConfigurationProducesReceiverSenderAndRedirect(): void
+    {
+        $plugin = TestFactory::plugin([
+            'receiver' => [
+                'type' => '0',
+                'name' => 'Academic Hero',
+                'email' => "info@site.test\nsecond@site.test",
+                'subject' => 'Anfrage von {name}',
+                'body' => '<p>Neue Anfrage</p><p>{powermail_all}</p>',
+                'attachment' => '1',
+            ],
+            'sender' => [
+                'name' => 'Academic Hero',
+                'email' => 'info@site.test',
+                'subject' => 'Ihre Anfrage',
+                'body' => '<p>Hallo {name},</p>{powermail_all}',
+            ],
+            'thx' => ['body' => '<p>Danke</p>', 'redirect' => 't3://page?uid=370#top'],
+        ]);
+        $context = TestFactory::context(null, $plugin);
+        $context->mapMarker('name', 'name');
+        $context->mapMarker('e_mail', 'email');
+        $context->senderEmailIdentifier = 'email';
+        $context->senderNameIdentifier = 'name';
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['EmailToReceiver', 'EmailToSender', 'Redirect'], array_column($finishers, 'identifier'));
+        self::assertSame([
+            'subject' => 'Anfrage von {name}',
+            'recipients' => ['info@site.test' => 'Academic Hero', 'second@site.test' => 'Academic Hero'],
+            'senderAddress' => 'noreply@site.test',
+            'senderName' => 'Site',
+            'replyToRecipients' => ['{email}' => '{name}'],
+            'addHtmlPart' => true,
+            'attachUploads' => true,
+            'message' => '<p>Neue Anfrage</p><p>{formValues}</p>',
+        ], $finishers[0]['options']);
+        self::assertSame([
+            'subject' => 'Ihre Anfrage',
+            'recipients' => ['{email}' => '{name}'],
+            'senderAddress' => 'info@site.test',
+            'senderName' => 'Academic Hero',
+            'addHtmlPart' => true,
+            'attachUploads' => false,
+            'message' => '<p>Hallo {name},</p>{formValues}',
+        ], $finishers[1]['options']);
+        self::assertSame(['pageUid' => '370', 'additionalParameters' => '', 'fragment' => 'top'], $finishers[2]['options']);
+        self::assertStringContainsString('Thank you text is not shown', implode("\n", $context->getWarnings()));
+    }
+
+    public function testDefaultBodyIsOmittedAndThankYouBecomesConfirmation(): void
+    {
+        $plugin = TestFactory::plugin([
+            'receiver' => ['email' => 'info@site.test', 'subject' => 'Kontakt', 'body' => '{powermail_all}'],
+            'thx' => ['body' => '<p>Vielen Dank, {name}!</p>'],
+        ]);
+        $context = TestFactory::context(null, $plugin);
+        $context->mapMarker('name', 'name');
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['EmailToReceiver', 'Confirmation'], array_column($finishers, 'identifier'));
+        self::assertArrayNotHasKey('message', $finishers[0]['options']);
+        self::assertArrayNotHasKey('replyToRecipients', array_filter($finishers[0]['options']));
+        self::assertSame('<p>Vielen Dank, {name}!</p>', $finishers[1]['options']['message']);
+    }
+
+    public function testSenderMailWithoutSenderEmailFieldIsSkipped(): void
+    {
+        $plugin = TestFactory::plugin([
+            'receiver' => ['email' => 'info@site.test', 'subject' => 'Kontakt'],
+            'sender' => ['subject' => 'Danke', 'body' => 'Danke'],
+        ]);
+        $context = TestFactory::context(null, $plugin);
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['EmailToReceiver'], array_column($finishers, 'identifier'));
+        self::assertStringContainsString('sender email', implode("\n", $context->getWarnings()));
+    }
+
+    public function testUnsupportedReceiverTypeAndOptinProduceWarnings(): void
+    {
+        $plugin = TestFactory::plugin([
+            'main' => ['optin' => '1'],
+            'receiver' => ['type' => '2', 'predefinedemail' => 'sales', 'subject' => 'x'],
+        ]);
+        $context = TestFactory::context(null, $plugin);
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame([], $finishers);
+        $warnings = implode("\n", $context->getWarnings());
+        self::assertStringContainsString('predefined receivers "sales"', $warnings);
+        self::assertStringContainsString('Double opt-in', $warnings);
+    }
+
+    public function testMissingSenderAddressFallsBackWithWarning(): void
+    {
+        $plugin = TestFactory::plugin(['receiver' => ['email' => 'info@site.test', 'subject' => 'x']]);
+        $context = TestFactory::context(null, $plugin, new MigrationOptions());
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame('noreply@example.com', $finishers[0]['options']['senderAddress']);
+        self::assertStringContainsString('--sender-address', implode("\n", $context->getWarnings()));
+    }
+
+    public function testPlaceholderRecipientsAreAccepted(): void
+    {
+        $plugin = TestFactory::plugin(['receiver' => ['email' => '{e_mail}, invalid', 'subject' => 'x']]);
+        $context = TestFactory::context(null, $plugin);
+        $context->mapMarker('e_mail', 'email');
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['{email}' => ''], $finishers[0]['options']['recipients']);
+        self::assertStringContainsString('"invalid" is not a valid email address', implode("\n", $context->getWarnings()));
+    }
+}

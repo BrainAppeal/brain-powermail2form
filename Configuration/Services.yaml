@@ -1,0 +1,30 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  _instanceof:
+    BrainAppeal\Powermail2form\Converter\Field\FieldConverterInterface:
+      tags: ['brain_powermail2form.field_converter']
+
+  BrainAppeal\Powermail2form\:
+    resource: '../Classes/*'
+    exclude:
+      - '../Classes/Domain/*'
+      - '../Classes/Event/*'
+      - '../Classes/Converter/ConversionContext.php'
+
+  BrainAppeal\Powermail2form\Converter\Field\FieldConverterRegistry:
+    arguments:
+      $converters: !tagged_iterator brain_powermail2form.field_converter
+
+  BrainAppeal\Powermail2form\Converter\PrototypeDefaultsProviderInterface:
+    alias: BrainAppeal\Powermail2form\Converter\PrototypeDefaultsProvider
+
+  BrainAppeal\Powermail2form\Command\MigrateCommand:
+    tags:
+      - name: console.command
+        command: 'powermail2form:migrate'
+        description: 'Migrate powermail forms and plugins to EXT:form'
+        schedulable: false
