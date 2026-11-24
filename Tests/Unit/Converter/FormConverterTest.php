@@ -58,7 +58,7 @@ final class FormConverterTest extends TestCase
         $definition = TestFactory::formConverter()->convert($form, TestFactory::plugin(['receiver' => ['email' => 'a@b.test', 'subject' => 'x']]), $this->options())->definition;
 
         self::assertCount(1, $definition['renderables']);
-        self::assertArrayNotHasKey('properties', $definition['renderables'][0]);
+        self::assertArrayNotHasKey('renderingOptions', $definition['renderables'][0]);
         $fieldsets = $definition['renderables'][0]['renderables'];
         self::assertSame(['Fieldset', 'Fieldset'], array_column($fieldsets, 'type'));
         self::assertSame(['Person', 'Adresse'], array_column($fieldsets, 'label'));
@@ -76,7 +76,7 @@ final class FormConverterTest extends TestCase
         $definition = TestFactory::formConverter()->convert($form, TestFactory::plugin(['receiver' => ['email' => 'a@b.test', 'subject' => 'x']]), $this->options())->definition;
 
         self::assertSame(['cssClass' => 'nolabel', 'fluidAdditionalAttributes' => ['autocomplete' => 'off']], $definition['renderingOptions']);
-        self::assertSame('nolabel', $definition['renderables'][0]['properties']['cssClass']);
+        self::assertSame('nolabel', $definition['renderables'][0]['renderingOptions']['cssClass']);
     }
 
     public function testMoreStepsAndConfirmationProducePagesAndSummaryPage(): void

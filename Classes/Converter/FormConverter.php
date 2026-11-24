@@ -147,7 +147,8 @@ final readonly class FormConverter
     }
 
     /**
-     * The powermail page CSS class (e.g. "nolabel") becomes "properties.cssClass" of the Page or Fieldset.
+     * The powermail page CSS class (e.g. "nolabel") becomes "cssClass" of the Page or Fieldset.
+     * Pages have no "properties" in EXT:form (they would be dropped), so they use rendering options.
      *
      * @param array<string, mixed> $element
      * @return array<string, mixed>
@@ -155,7 +156,7 @@ final readonly class FormConverter
     private function applyPageCss(PowermailPage $page, array $element): array
     {
         if ($page->css !== '') {
-            $element['properties']['cssClass'] = $page->css;
+            $element[$element['type'] === 'Page' ? 'renderingOptions' : 'properties']['cssClass'] = $page->css;
         }
         return $element;
     }
