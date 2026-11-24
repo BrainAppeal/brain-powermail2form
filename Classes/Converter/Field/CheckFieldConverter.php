@@ -8,8 +8,11 @@ use BrainAppeal\Powermail2form\Converter\ConversionContext;
 use BrainAppeal\Powermail2form\Domain\Dto\PowermailField;
 
 /**
- * powermail "check" fields with exactly one option become a Checkbox,
- * fields with several options become a MultiCheckbox.
+ * powermail "check" fields with exactly one option become a Checkbox (the option text is the label,
+ * which may contain HTML like privacy links). A field title shown above the box is kept as
+ * "properties.groupLabel" (rendered by the sitepackage Checkbox partial, translatable via
+ * brain_form_storage). Fields with several options become a MultiCheckbox; EXT:form strips HTML
+ * from option labels there.
  */
 final class CheckFieldConverter extends AbstractFieldConverter
 {
@@ -25,14 +28,13 @@ final class CheckFieldConverter extends AbstractFieldConverter
         if (count($options) <= 1) {
             $element = $this->createElement($field, $context, 'Checkbox');
             $option = $options[0] ?? ['label' => $field->title, 'value' => '1', 'selected' => false, 'explicitValue' => false];
-            // EXT:form checkboxes have a single label: the option text is what the user sees next to the box
             $element['label'] = $option['label'] !== '' ? $option['label'] : $field->title;
             $element['properties']['value'] = $option['explicitValue'] && $option['value'] !== '' ? $option['value'] : '1';
             if ($option['selected']) {
                 $element['defaultValue'] = $element['properties']['value'];
             }
-            if ($field->title !== '' && $option['label'] !== '' && $option['label'] !== $field->title && !str_contains($field->css, 'nolabel')) {
-                $context->addWarning(sprintf('the field title "%s" was dropped; the option label "%s" is used as checkbox label.', $field->title, strip_tags($option['label'])), $field);
+            if (self::hasDistinctTitle($field, $option['label'])) {
+                $element['properties']['groupLabel'] = trim($field->title);
             }
             $element = $this->applyDescription($field, $element);
             $element = $this->applyMandatory($field, $element);
@@ -45,5 +47,17 @@ final class CheckFieldConverter extends AbstractFieldConverter
         $element = $this->applyMandatory($field, $element);
         $element = $this->applyValidation($field, $element, $context);
         return $this->applyCss($field, $element, 'fieldsetClassAttribute');
+    }
+
+    /**
+     * True when powermail shows the field title above the checkbox in addition to the option text
+     * (not hidden via "nolabel" and not identical to the option text).
+     */
+    public static function hasDistinctTitle(PowermailField $field, string $optionLabel): bool
+    {
+        return trim($field->title) !== ''
+            && trim($optionLabel) !== ''
+            && trim(strip_tags($optionLabel)) !== trim($field->title)
+            && !str_contains($field->css, 'nolabel');
     }
 }

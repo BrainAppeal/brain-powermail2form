@@ -106,6 +106,26 @@ final class FieldConvertersTest extends TestCase
         self::assertSame([], $context->getWarnings());
     }
 
+    public function testSingleCheckWithOwnTitleKeepsTitleAsGroupLabel(): void
+    {
+        $field = TestFactory::field([
+            'type' => 'check',
+            'title' => 'Rückruf vereinbaren',
+            'marker' => 'rueckrufvereinbaren',
+            'settings' => 'Bitte rufen Sie mich an|1',
+            'css' => 'col-md-6',
+        ]);
+        $context = TestFactory::context();
+
+        $element = TestFactory::registry()->convert($field, $context);
+
+        self::assertSame('Checkbox', $element['type']);
+        self::assertSame('Bitte rufen Sie mich an', $element['label']);
+        self::assertSame('Rückruf vereinbaren', $element['properties']['groupLabel']);
+        self::assertSame('1', $element['properties']['value']);
+        self::assertSame([], $context->getWarnings());
+    }
+
     public function testMultipleCheckOptionsBecomeMultiCheckbox(): void
     {
         $field = TestFactory::field(['type' => 'check', 'settings' => "Mannheim\nRemote|remote|*", 'css' => 'col-md-6']);

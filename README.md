@@ -50,6 +50,10 @@ warnings** – they name everything that could not be migrated 1:1.
 
 ## What is migrated
 
+* powermail `check` fields with one option become a `Checkbox` whose label is the option text (HTML
+  such as privacy links is kept); a field title shown above the box is stored as
+  `properties.groupLabel` (rendered by the sitepackage, translatable with `brain_form_storage`).
+
 ### Form structure
 
 | powermail | EXT:form |
