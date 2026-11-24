@@ -46,7 +46,7 @@ final class MigrateCommand extends Command
             ->addOption('mime-types', null, InputOption::VALUE_REQUIRED, 'Comma separated allowed mime types for file upload elements', 'application/pdf,image/jpeg,image/png')
             ->addOption('default-receiver', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Receiver email address(es) for plugins without receiver (powermail used its TypoScript default receiver)')
             ->addOption('summary-label', null, InputOption::VALUE_REQUIRED, 'Label of the summary page created for powermail "confirmation page"', 'Summary')
-            ->addOption('storage', null, InputOption::VALUE_REQUIRED, 'EXT:form storage type identifier', 'database')
+            ->addOption('storage', null, InputOption::VALUE_REQUIRED, 'EXT:form storage type identifier. The file based storage (YAML in file mounts) is deprecated since TYPO3 14.2; use "database"', 'database')
             ->addOption('storage-location', null, InputOption::VALUE_REQUIRED, 'Storage location (pid for database storage, folder like "1:/forms/" for file mounts)', '0')
             ->addOption('dump-dir', null, InputOption::VALUE_REQUIRED, 'Write every generated definition as <identifier>.form.yaml into this directory')
             ->addOption('report', null, InputOption::VALUE_REQUIRED, 'Write a JSON report to this file');

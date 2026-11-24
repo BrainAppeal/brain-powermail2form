@@ -40,7 +40,7 @@ replaces their FlexForm; the powermail records themselves are not touched.
 | `--upload-folder` | `saveToFileMount` of file upload elements (default `1:/user_upload/`) |
 | `--mime-types` | Allowed mime types of file upload elements (default `application/pdf,image/jpeg,image/png`) |
 | `--summary-label` | Label of the summary page created for powermail's "confirmation page" (default `Summary`) |
-| `--storage`, `--storage-location` | EXT:form storage type and location (default `database`, `0`) |
+| `--storage`, `--storage-location` | EXT:form storage type and location (default `database`, `0`). The file based storage is deprecated since TYPO3 14.2, keep `database` |
 | `--dump-dir` | Write every definition as `<identifier>.form.yaml` |
 | `--report` | Write a JSON report |
 
@@ -143,6 +143,14 @@ storage can hook in (see `suggest` in `composer.json`).
 * `AfterFormDefinitionConvertedEvent`: modify the generated definition before it is saved.
 * `AfterFormMigratedEvent`: react after a definition was persisted (persistence identifier,
   definition, migrated plugin uids, powermail DTOs incl. translations).
+
+## Core compatibility
+
+The migration relies on APIs of EXT:form and the core that are marked `@internal`
+(`FormPersistenceManagerInterface`, `ConfigurationService::getPrototypeConfiguration()`,
+`FlexFormTools::flexArray2Xml()`, the FlexForm sheet identifier algorithm of the form plugin).
+They may change in any TYPO3 release. After a core update run the migration with `--dry-run`
+and compare the dumped definitions (`--dump-dir`) before migrating for real.
 
 ## Development
 

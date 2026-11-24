@@ -34,7 +34,11 @@
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "brain_powermail2form"
+      "extension-key": "brain_powermail2form",
+      "version": "1.0.0-beta1",
+      "Package": {
+        "providesPackages": {}
+      }
     }
   }
 }
