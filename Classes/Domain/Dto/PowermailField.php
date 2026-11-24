@@ -36,6 +36,10 @@ final readonly class PowermailField
         public bool $hidden,
         public string $createFromTyposcript,
         public int $sorting,
+        public string $autocompleteToken = '',
+        public string $autocompleteSection = '',
+        public string $autocompleteType = '',
+        public string $autocompletePurpose = '',
         public array $translations = [],
     ) {}
 
@@ -69,6 +73,10 @@ final readonly class PowermailField
             hidden: (bool)($row['hidden'] ?? false),
             createFromTyposcript: trim((string)($row['create_from_typoscript'] ?? '')),
             sorting: (int)($row['sorting'] ?? 0),
+            autocompleteToken: trim((string)($row['autocomplete_token'] ?? '')),
+            autocompleteSection: trim((string)($row['autocomplete_section'] ?? '')),
+            autocompleteType: trim((string)($row['autocomplete_type'] ?? '')),
+            autocompletePurpose: trim((string)($row['autocomplete_purpose'] ?? '')),
             translations: $translations,
         );
     }

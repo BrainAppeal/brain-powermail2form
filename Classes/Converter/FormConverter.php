@@ -74,6 +74,13 @@ final readonly class FormConverter
         if ($context->submitButtonLabel !== null && $context->submitButtonLabel !== '') {
             $definition['renderingOptions']['submitButtonLabel'] = $context->submitButtonLabel;
         }
+        // the form root has no "properties": CSS classes and attributes are rendering options
+        if ($form->css !== '') {
+            $definition['renderingOptions']['cssClass'] = $form->css;
+        }
+        if (in_array($form->autocompleteToken, ['on', 'off'], true)) {
+            $definition['renderingOptions']['fluidAdditionalAttributes']['autocomplete'] = $form->autocompleteToken;
+        }
         if ($definition['renderingOptions'] === []) {
             unset($definition['renderingOptions']);
         }
@@ -93,12 +100,12 @@ final readonly class FormConverter
         foreach ($pages as $index => $page) {
             $pageIdentifier = $context->reserveIdentifier('page-' . ($index + 1));
             $context->mapPage($page->uid, $pageIdentifier);
-            $renderables[] = [
+            $renderables[] = $this->applyPageCss($page, [
                 'identifier' => $pageIdentifier,
                 'type' => 'Page',
                 'label' => $page->title !== '' ? $page->title : 'Page ' . ($index + 1),
                 'renderables' => $this->convertFields($page, $context),
-            ];
+            ]);
         }
         return $renderables;
     }
@@ -121,21 +128,36 @@ final readonly class FormConverter
             foreach ($pages as $index => $page) {
                 $fieldsetIdentifier = $context->reserveIdentifier('fieldset-' . ($index + 1));
                 $context->mapPage($page->uid, $fieldsetIdentifier);
-                $elements[] = [
+                $elements[] = $this->applyPageCss($page, [
                     'identifier' => $fieldsetIdentifier,
                     'type' => 'Fieldset',
                     'label' => $page->title,
                     'renderables' => $this->convertFields($page, $context),
-                ];
+                ]);
             }
         }
 
-        return [[
+        $page = [
             'identifier' => $pageIdentifier,
             'type' => 'Page',
             'label' => count($pages) === 1 && $pages[0]->title !== '' ? $pages[0]->title : 'Page 1',
             'renderables' => $elements,
-        ]];
+        ];
+        return [count($pages) === 1 ? $this->applyPageCss($pages[0], $page) : $page];
+    }
+
+    /**
+     * The powermail page CSS class (e.g. "nolabel") becomes "properties.cssClass" of the Page or Fieldset.
+     *
+     * @param array<string, mixed> $element
+     * @return array<string, mixed>
+     */
+    private function applyPageCss(PowermailPage $page, array $element): array
+    {
+        if ($page->css !== '') {
+            $element['properties']['cssClass'] = $page->css;
+        }
+        return $element;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BrainAppeal\Powermail2form\Tests\Unit\Fixtures;
 
+use BrainAppeal\Powermail2form\Converter\AutocompleteConverter;
 use BrainAppeal\Powermail2form\Converter\ConversionContext;
 use BrainAppeal\Powermail2form\Converter\Field\CheckFieldConverter;
 use BrainAppeal\Powermail2form\Converter\Field\ContentElementFieldConverter;
@@ -91,11 +92,6 @@ final class TestFactory
     public static function prototypeDefaults(): PrototypeDefaultsProviderInterface
     {
         return new class () implements PrototypeDefaultsProviderInterface {
-            public function getDefaultProperty(string $elementType, string $property): ?string
-            {
-                return $property === 'unknown' ? null : 'form-element form-element-' . strtolower($elementType);
-            }
-
             public function getFinisherFormEngineElements(string $finisherIdentifier): ?array
             {
                 return null;
@@ -105,7 +101,7 @@ final class TestFactory
 
     public static function registry(): FieldConverterRegistry
     {
-        $dependencies = [new IdentifierBuilder(), new ValidationConverter(), new OptionsParser(), self::prototypeDefaults()];
+        $dependencies = [new IdentifierBuilder(), new ValidationConverter(), new OptionsParser(), new AutocompleteConverter()];
         return new FieldConverterRegistry([
             new InputFieldConverter(...$dependencies),
             new TextareaFieldConverter(...$dependencies),

@@ -19,6 +19,7 @@ final class CountryFieldConverter extends AbstractFieldConverter
         $element = $this->createElement($field, $context, 'CountrySelect');
         $element = $this->applyDescription($field, $element);
         $element = $this->applyMandatory($field, $element);
+        $element = $this->applyAutocomplete($field, $element);
         return $this->applyCss($field, $element);
     }
 }

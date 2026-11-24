@@ -51,16 +51,32 @@ final class FormConverterTest extends TestCase
     public function testMultiplePagesWithoutMoreStepsBecomeFieldsets(): void
     {
         $form = TestFactory::form([
-            TestFactory::page([TestFactory::field()], ['title' => 'Person']),
+            TestFactory::page([TestFactory::field()], ['title' => 'Person', 'css' => 'nolabel']),
             TestFactory::page([TestFactory::field()], ['title' => 'Adresse']),
         ]);
 
         $definition = TestFactory::formConverter()->convert($form, TestFactory::plugin(['receiver' => ['email' => 'a@b.test', 'subject' => 'x']]), $this->options())->definition;
 
         self::assertCount(1, $definition['renderables']);
+        self::assertArrayNotHasKey('properties', $definition['renderables'][0]);
         $fieldsets = $definition['renderables'][0]['renderables'];
         self::assertSame(['Fieldset', 'Fieldset'], array_column($fieldsets, 'type'));
         self::assertSame(['Person', 'Adresse'], array_column($fieldsets, 'label'));
+        self::assertSame('nolabel', $fieldsets[0]['properties']['cssClass']);
+        self::assertArrayNotHasKey('properties', $fieldsets[1]);
+    }
+
+    public function testFormAndPageCssAndAutocompleteBecomeRenderingOptionsAndProperties(): void
+    {
+        $form = TestFactory::form(
+            [TestFactory::page([TestFactory::field()], ['title' => 'Kontakt', 'css' => 'nolabel'])],
+            ['css' => 'nolabel', 'autocomplete_token' => 'off']
+        );
+
+        $definition = TestFactory::formConverter()->convert($form, TestFactory::plugin(['receiver' => ['email' => 'a@b.test', 'subject' => 'x']]), $this->options())->definition;
+
+        self::assertSame(['cssClass' => 'nolabel', 'fluidAdditionalAttributes' => ['autocomplete' => 'off']], $definition['renderingOptions']);
+        self::assertSame('nolabel', $definition['renderables'][0]['properties']['cssClass']);
     }
 
     public function testMoreStepsAndConfirmationProducePagesAndSummaryPage(): void

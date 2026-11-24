@@ -46,7 +46,7 @@ final class CheckFieldConverter extends AbstractFieldConverter
         $element = $this->applyDescription($field, $element);
         $element = $this->applyMandatory($field, $element);
         $element = $this->applyValidation($field, $element, $context);
-        return $this->applyCss($field, $element, 'fieldsetClassAttribute');
+        return $this->applyCss($field, $element);
     }
 
     /**

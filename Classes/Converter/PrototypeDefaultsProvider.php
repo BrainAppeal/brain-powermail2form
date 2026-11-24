@@ -16,13 +16,6 @@ final class PrototypeDefaultsProvider implements PrototypeDefaultsProviderInterf
         private readonly ConfigurationService $configurationService,
     ) {}
 
-    public function getDefaultProperty(string $elementType, string $property): ?string
-    {
-        $prototype = $this->loadPrototype();
-        $value = $prototype['formElementsDefinition'][$elementType]['properties'][$property] ?? null;
-        return is_scalar($value) ? (string)$value : null;
-    }
-
     public function getFinisherFormEngineElements(string $finisherIdentifier): ?array
     {
         $prototype = $this->loadPrototype();

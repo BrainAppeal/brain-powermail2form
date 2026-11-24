@@ -31,10 +31,30 @@ final class FieldConvertersTest extends TestCase
             'properties' => [
                 'fluidAdditionalAttributes' => ['placeholder' => '+49 ...'],
                 'elementDescription' => 'Optional',
-                'containerClassAttribute' => 'form-element form-element-text col-md-6',
+                'cssClass' => 'col-md-6',
             ],
         ], $element);
         self::assertSame('telefon', $context->getIdentifierForMarker('telefon'));
+    }
+
+    public function testAutocompleteColumnsBecomeAttribute(): void
+    {
+        $registry = TestFactory::registry();
+        $context = TestFactory::context();
+
+        $phone = $registry->convert(TestFactory::field(['autocomplete_token' => 'tel', 'autocomplete_section' => 'privat', 'autocomplete_type' => 'billing', 'autocomplete_purpose' => 'home']), $context);
+        $name = $registry->convert(TestFactory::field(['autocomplete_token' => 'given-name', 'autocomplete_purpose' => 'home']), $context);
+        $off = $registry->convert(TestFactory::field(['autocomplete_token' => 'off', 'autocomplete_section' => 'x']), $context);
+        $select = $registry->convert(TestFactory::field(['type' => 'select', 'settings' => "A\nB", 'autocomplete_token' => 'given-name']), $context);
+        $hidden = $registry->convert(TestFactory::field(['type' => 'hidden', 'autocomplete_token' => 'email']), $context);
+        $none = $registry->convert(TestFactory::field(), $context);
+
+        self::assertSame('section-privat billing home tel', $phone['properties']['fluidAdditionalAttributes']['autocomplete']);
+        self::assertSame('given-name', $name['properties']['fluidAdditionalAttributes']['autocomplete']);
+        self::assertSame('off', $off['properties']['fluidAdditionalAttributes']['autocomplete']);
+        self::assertArrayNotHasKey('fluidAdditionalAttributes', $select['properties'], 'given-name is not allowed for selects');
+        self::assertSame('email', $hidden['properties']['fluidAdditionalAttributes']['autocomplete']);
+        self::assertArrayNotHasKey('properties', $none);
     }
 
     public function testSenderFlagsAreRegistered(): void
@@ -135,7 +155,7 @@ final class FieldConvertersTest extends TestCase
         self::assertSame('MultiCheckbox', $element['type']);
         self::assertSame(['Mannheim' => 'Mannheim', 'remote' => 'Remote'], $element['properties']['options']);
         self::assertSame(['remote'], $element['defaultValue']);
-        self::assertSame('form-element form-element-multicheckbox col-md-6', $element['properties']['fieldsetClassAttribute']);
+        self::assertSame('col-md-6', $element['properties']['cssClass']);
     }
 
     public function testRadioBecomesRadioButton(): void

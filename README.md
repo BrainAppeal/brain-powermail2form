@@ -64,7 +64,10 @@ warnings** – they name everything that could not be migrated 1:1.
 | Plugin option "confirmation page" | additional `SummaryPage` |
 | Submit button | `renderingOptions.submitButtonLabel` |
 | Field marker | element identifier (`{marker}` placeholders in mail texts keep working) |
-| Field CSS class (e.g. `col-md-6`) | appended to `properties.containerClassAttribute` (or `fieldsetClassAttribute` for radio/multi checkbox) |
+| Form CSS class, form "autocomplete" | `renderingOptions.cssClass`, `renderingOptions.fluidAdditionalAttributes.autocomplete` |
+| Page CSS class (e.g. `nolabel`) | `properties.cssClass` of the `Page` or `Fieldset` |
+| Field CSS class (e.g. `col-md-6`) | `properties.cssClass` (additional classes of the element wrapper, rendered by the sitepackage templates; the default classes of the element type are kept) |
+| Field autocomplete token/section/type/purpose | `properties.fluidAdditionalAttributes.autocomplete` (`section-<section> <type> <purpose> <token>`, same validity rules as powermail's AutocompleteViewHelper) |
 | Hidden pages/fields | skipped with warning |
 
 ### Field types

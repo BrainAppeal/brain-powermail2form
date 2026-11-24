@@ -18,6 +18,7 @@ final readonly class PowermailForm
         public bool $hidden,
         public array $pages,
         public array $translations = [],
+        public string $autocompleteToken = '',
     ) {}
 
     /**
@@ -35,6 +36,7 @@ final readonly class PowermailForm
             hidden: (bool)($row['hidden'] ?? false),
             pages: $pages,
             translations: $translations,
+            autocompleteToken: trim((string)($row['autocomplete_token'] ?? '')),
         );
     }
 

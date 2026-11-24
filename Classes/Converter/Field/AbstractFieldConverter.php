@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace BrainAppeal\Powermail2form\Converter\Field;
 
+use BrainAppeal\Powermail2form\Converter\AutocompleteConverter;
 use BrainAppeal\Powermail2form\Converter\ConversionContext;
 use BrainAppeal\Powermail2form\Converter\IdentifierBuilder;
 use BrainAppeal\Powermail2form\Converter\OptionsParser;
-use BrainAppeal\Powermail2form\Converter\PrototypeDefaultsProviderInterface;
 use BrainAppeal\Powermail2form\Converter\ValidationConverter;
 use BrainAppeal\Powermail2form\Domain\Dto\PowermailField;
 
@@ -17,7 +17,7 @@ abstract class AbstractFieldConverter implements FieldConverterInterface
         protected readonly IdentifierBuilder $identifierBuilder,
         protected readonly ValidationConverter $validationConverter,
         protected readonly OptionsParser $optionsParser,
-        protected readonly PrototypeDefaultsProviderInterface $prototypeDefaults,
+        protected readonly AutocompleteConverter $autocompleteConverter,
     ) {}
 
     /**
@@ -101,18 +101,30 @@ abstract class AbstractFieldConverter implements FieldConverterInterface
     }
 
     /**
-     * Appends the powermail CSS class to the default container class of the element type.
+     * The powermail CSS class becomes "properties.cssClass": additional classes of the element
+     * wrapper, rendered by the sitepackage templates next to the default classes of the element type.
      *
      * @param array<string, mixed> $element
      * @return array<string, mixed>
      */
-    protected function applyCss(PowermailField $field, array $element, string $property = 'containerClassAttribute'): array
+    protected function applyCss(PowermailField $field, array $element): array
     {
-        if ($field->css === '') {
-            return $element;
+        if ($field->css !== '') {
+            $element['properties']['cssClass'] = $field->css;
         }
-        $default = $this->prototypeDefaults->getDefaultProperty($element['type'], $property) ?? '';
-        $element['properties'][$property] = trim($default . ' ' . $field->css);
+        return $element;
+    }
+
+    /**
+     * @param array<string, mixed> $element
+     * @return array<string, mixed>
+     */
+    protected function applyAutocomplete(PowermailField $field, array $element): array
+    {
+        $autocomplete = $this->autocompleteConverter->convert($field);
+        if ($autocomplete !== '') {
+            $element['properties']['fluidAdditionalAttributes']['autocomplete'] = $autocomplete;
+        }
         return $element;
     }
 

@@ -17,6 +17,7 @@ final class HiddenFieldConverter extends AbstractFieldConverter
     public function convert(PowermailField $field, ConversionContext $context): array
     {
         $element = $this->createElement($field, $context, 'Hidden');
-        return $this->applyDefaultValue($field, $element);
+        $element = $this->applyDefaultValue($field, $element);
+        return $this->applyAutocomplete($field, $element);
     }
 }
