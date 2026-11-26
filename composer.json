@@ -10,7 +10,7 @@
     "symfony/yaml": "^7.0"
   },
   "suggest": {
-    "brainappeal/brain-form-storage": "Structured database storage with record based translations for EXT:form. Enables the migration of translated powermail forms."
+    "brainappeal/brain-form-plus": "Editorial translations and powermail-like field settings for EXT:form. Enables the migration of translated powermail forms."
   },
   "authors": [
     {

@@ -11,7 +11,7 @@ use BrainAppeal\Powermail2form\Domain\Dto\PowermailField;
  * powermail "check" fields with exactly one option become a Checkbox (the option text is the label,
  * which may contain HTML like privacy links). A field title shown above the box is kept as
  * "properties.groupLabel" (rendered by the sitepackage Checkbox partial, translatable via
- * brain_form_storage). Fields with several options become a MultiCheckbox; EXT:form strips HTML
+ * brain_form_plus). Fields with several options become a MultiCheckbox; EXT:form strips HTML
  * from option labels there.
  */
 final class CheckFieldConverter extends AbstractFieldConverter

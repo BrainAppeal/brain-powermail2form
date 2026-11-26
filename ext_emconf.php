@@ -18,7 +18,7 @@ $EM_CONF['brain_powermail2form'] = [
         'conflicts' => [
         ],
         'suggests' => [
-            'brain_form_storage' => '',
+            'brain_form_plus' => '',
         ],
     ],
     'autoload' => [
