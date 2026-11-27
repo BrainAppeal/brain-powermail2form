@@ -31,7 +31,7 @@ final readonly class FinisherConverter
         $finishers = [];
         if ($plugin->optin) {
             // has to be the first finisher: the following ones only run after the confirmation
-            $doubleOptInFinisher = $this->buildDoubleOptInFinisher($context);
+            $doubleOptInFinisher = $this->buildDoubleOptInFinisher($plugin, $context);
             if ($doubleOptInFinisher !== null) {
                 $finishers[] = $doubleOptInFinisher;
             }
@@ -71,7 +71,7 @@ final readonly class FinisherConverter
      *
      * @return array<string, mixed>|null
      */
-    private function buildDoubleOptInFinisher(ConversionContext $context): ?array
+    private function buildDoubleOptInFinisher(PluginConfiguration $plugin, ConversionContext $context): ?array
     {
         if ($context->options->doubleOptInFinisher === '') {
             $context->addWarning('Double opt-in (settings.flexform.main.optin) is not supported by EXT:form and was dropped (install EXT:brain_form_plus for its "DoubleOptIn" finisher).');
@@ -88,10 +88,29 @@ final readonly class FinisherConverter
                 'recipientAddress' => '{' . $context->senderEmailIdentifier . '}',
                 'recipientName' => implode(' ', array_map(static fn(string $identifier): string => '{' . $identifier . '}', $context->senderNameIdentifiers)),
                 'subject' => $context->options->doubleOptInSubject,
-                'senderAddress' => $this->defaultSenderAddress($context),
-                'senderName' => $context->options->senderName,
+                // powermail sends the opt-in mail with the sender of the mail to the user
+                'senderAddress' => $this->userMailSenderAddress($plugin, $context, false),
+                'senderName' => $plugin->senderName !== ''
+                    ? $this->markerReplacer->replace($plugin->senderName, $context, false, 'sender name')
+                    : $context->options->senderName,
             ],
         ];
+    }
+
+    /**
+     * Sender address of the mails to the user: the address of the plugin ("mail to sender") or,
+     * if it is missing or invalid, the default sender address.
+     */
+    private function userMailSenderAddress(PluginConfiguration $plugin, ConversionContext $context, bool $warn = true): string
+    {
+        $senderAddress = $plugin->senderEmail;
+        if ($senderAddress === '' || !$this->isValidAddressOrPlaceholder($senderAddress, $context)) {
+            if ($senderAddress !== '' && $warn) {
+                $context->addWarning(sprintf('Sender address "%s" of the mail to sender is invalid; default sender address used.', $senderAddress));
+            }
+            return $this->defaultSenderAddress($context);
+        }
+        return $this->markerReplacer->replace($senderAddress, $context, false, 'sender address');
     }
 
     /**
@@ -155,20 +174,10 @@ final readonly class FinisherConverter
             return null;
         }
 
-        $senderAddress = $plugin->senderEmail;
-        if ($senderAddress === '' || !$this->isValidAddressOrPlaceholder($senderAddress, $context)) {
-            if ($senderAddress !== '') {
-                $context->addWarning(sprintf('Sender address "%s" of the mail to sender is invalid; default sender address used.', $senderAddress));
-            }
-            $senderAddress = $this->defaultSenderAddress($context);
-        } else {
-            $senderAddress = $this->markerReplacer->replace($senderAddress, $context, false, 'sender address');
-        }
-
         $options = [
             'subject' => $this->subject($plugin->senderSubject, $context, 'sender subject'),
             'recipients' => $recipients,
-            'senderAddress' => $senderAddress,
+            'senderAddress' => $this->userMailSenderAddress($plugin, $context),
             'senderName' => $this->markerReplacer->replace($plugin->senderName, $context, false, 'sender name'),
             'addHtmlPart' => true,
             'attachUploads' => $plugin->senderAttachment,

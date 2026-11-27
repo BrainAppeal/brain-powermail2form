@@ -100,6 +100,7 @@ final class FinisherConverterTest extends TestCase
         $plugin = TestFactory::plugin([
             'main' => ['optin' => '1'],
             'receiver' => ['email' => 'team@site.test', 'subject' => 'Anmeldung'],
+            'sender' => ['email' => 'newsletter@site.test', 'name' => 'Newsletter'],
         ]);
         $options = new MigrationOptions(senderAddress: 'noreply@site.test', senderName: 'Site', doubleOptInFinisher: 'DoubleOptIn', doubleOptInSubject: 'Bitte bestätigen');
         $context = TestFactory::context(null, $plugin, $options);
@@ -110,7 +111,7 @@ final class FinisherConverterTest extends TestCase
 
         self::assertSame(['DoubleOptIn', 'EmailToReceiver'], array_column($finishers, 'identifier'));
         self::assertSame(
-            ['recipientAddress' => '{e_mail}', 'recipientName' => '{vorname}', 'subject' => 'Bitte bestätigen', 'senderAddress' => 'noreply@site.test', 'senderName' => 'Site'],
+            ['recipientAddress' => '{e_mail}', 'recipientName' => '{vorname}', 'subject' => 'Bitte bestätigen', 'senderAddress' => 'newsletter@site.test', 'senderName' => 'Newsletter'],
             $finishers[0]['options'],
         );
     }

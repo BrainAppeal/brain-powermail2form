@@ -107,7 +107,7 @@ The plugin settings are converted into finishers:
 | --- | --- |
 | Receiver: email list, name, subject, body, attachment | `EmailToReceiver` (`recipients`, `subject`, `message`, `attachUploads`); reply-to = the field flagged as "sender email", name = all fields flagged as "sender name" joined with a space |
 | Sender: email, name, subject, body, attachment | `EmailToSender` to the field flagged as "sender email" |
-| Double opt-in | `DoubleOptIn` as first finisher (recipient = the field flagged as "sender email") if the finisher is available, i.e. EXT:brain_form_plus is installed; otherwise dropped with a warning. The mail text of powermail comes from its template and is not migrated: the finisher uses its default texts |
+| Double opt-in | `DoubleOptIn` as first finisher (recipient = the field flagged as "sender email", sender = the sender of the mail to the user) if the finisher is available, i.e. EXT:brain_form_plus is installed; otherwise dropped with a warning. The mail text of powermail comes from its template and is not migrated: the finisher uses its default texts |
 | Thank you page: redirect (`t3://page?uid=…`) | `Redirect` |
 | Thank you page: text (no redirect) | `Confirmation` |
 
