@@ -76,10 +76,10 @@ warnings** – they name everything that could not be migrated 1:1.
 | --- | --- |
 | `input` | `Text`; with validation Email → `Email`, URL → `Url`, Phone → `Telephone`, Numbers → `Number` |
 | `textarea` | `Textarea` |
-| `select` | `SingleSelect`, with "multiselect" `MultiSelect`; first option without value → `prependOptionLabel` |
+| `select` | `SingleSelect`, with "multiselect" `MultiSelect`; first option without value (or, if there is none, a placeholder of the field) → `prependOptionLabel` |
 | `check` | one option → `Checkbox` (option text becomes the label), several → `MultiCheckbox` |
 | `radio` | `RadioButton` |
-| `text`, `html` | `StaticText` |
+| `text`, `html` | `StaticText` without label (powermail does not render the title of these fields) |
 | `content` | `ContentElement` |
 | `password` | `Password` |
 | `file` | `FileUpload` (`multiple` when "multiselect" is set) |

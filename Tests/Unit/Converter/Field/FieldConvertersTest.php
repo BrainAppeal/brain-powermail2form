@@ -172,12 +172,25 @@ final class FieldConvertersTest extends TestCase
     {
         $registry = TestFactory::registry();
 
-        $text = $registry->convert(TestFactory::field(['type' => 'text', 'text' => '<p>Hinweis</p>']), TestFactory::context());
+        $text = $registry->convert(TestFactory::field(['type' => 'text', 'title' => 'Hinweis', 'text' => '<p>Hinweis</p>']), TestFactory::context());
         $html = $registry->convert(TestFactory::field(['type' => 'html', 'title' => 'x', 'text' => '<hr>', 'css' => 'nolabel']), TestFactory::context());
 
         self::assertSame('StaticText', $text['type']);
         self::assertSame('<p>Hinweis</p>', $text['properties']['text']);
+        // the title of a powermail text field is never rendered
+        self::assertSame('', $text['label']);
         self::assertSame('', $html['label']);
+    }
+
+    public function testSelectPlaceholderBecomesPrependOptionLabel(): void
+    {
+        $registry = TestFactory::registry();
+
+        $withPlaceholder = $registry->convert(TestFactory::field(['type' => 'select', 'placeholder' => 'Anrede', 'settings' => "A|a\nB|b"]), TestFactory::context());
+        $withEmptyOption = $registry->convert(TestFactory::field(['type' => 'select', 'placeholder' => 'Anrede', 'settings' => "Bitte wählen|\nA|a"]), TestFactory::context());
+
+        self::assertSame('Anrede', $withPlaceholder['properties']['prependOptionLabel']);
+        self::assertSame('Bitte wählen', $withEmptyOption['properties']['prependOptionLabel']);
     }
 
     public function testContentElementRequiresUid(): void

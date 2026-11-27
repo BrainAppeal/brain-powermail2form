@@ -21,9 +21,8 @@ final class StaticTextFieldConverter extends AbstractFieldConverter
     {
         $element = $this->createElement($field, $context, 'StaticText');
         $element['properties']['text'] = trim($field->text);
-        if (str_contains($field->css, 'nolabel')) {
-            $element['label'] = '';
-        }
+        // powermail never renders the title of text and html fields, EXT:form renders the label as heading
+        $element['label'] = '';
         return $this->applyCss($field, $element);
     }
 }

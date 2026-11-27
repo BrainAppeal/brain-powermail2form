@@ -18,6 +18,11 @@ final class SelectFieldConverter extends AbstractFieldConverter
     {
         $element = $this->createElement($field, $context, $field->multiselect ? 'MultiSelect' : 'SingleSelect');
         $element = $this->applyOptions($field, $element, $context, $field->multiselect, !$field->multiselect);
+        // powermail selects have no placeholder; installations adding the column to the select type
+        // (TCA) use it as label of the empty first option
+        if (!$field->multiselect && trim($field->placeholder) !== '' && !isset($element['properties']['prependOptionLabel'])) {
+            $element['properties']['prependOptionLabel'] = trim($field->placeholder);
+        }
         $element = $this->applyDescription($field, $element);
         $element = $this->applyMandatory($field, $element);
         $element = $this->applyValidation($field, $element, $context);
