@@ -29,6 +29,13 @@ final readonly class FinisherConverter
         }
 
         $finishers = [];
+        if ($plugin->optin) {
+            // has to be the first finisher: the following ones only run after the confirmation
+            $doubleOptInFinisher = $this->buildDoubleOptInFinisher($context);
+            if ($doubleOptInFinisher !== null) {
+                $finishers[] = $doubleOptInFinisher;
+            }
+        }
         $receiverFinisher = $this->buildReceiverFinisher($plugin, $context);
         if ($receiverFinisher !== null) {
             $finishers[] = $receiverFinisher;
@@ -36,10 +43,6 @@ final readonly class FinisherConverter
         $senderFinisher = $this->buildSenderFinisher($plugin, $context);
         if ($senderFinisher !== null) {
             $finishers[] = $senderFinisher;
-        }
-
-        if ($plugin->optin) {
-            $context->addWarning('Double opt-in (settings.flexform.main.optin) is not supported by EXT:form and was dropped.');
         }
 
         $redirectFinisher = $this->buildRedirectFinisher($plugin, $context);
@@ -59,6 +62,36 @@ final readonly class FinisherConverter
         }
 
         return $finishers;
+    }
+
+    /**
+     * powermail "double opt-in": EXT:form has no counterpart, EXT:brain_form_plus provides the
+     * finisher "DoubleOptIn" (MigrationOptions::$doubleOptInFinisher is set when it is available).
+     * The mail text of powermail comes from its template, so the default text of the finisher is used.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function buildDoubleOptInFinisher(ConversionContext $context): ?array
+    {
+        if ($context->options->doubleOptInFinisher === '') {
+            $context->addWarning('Double opt-in (settings.flexform.main.optin) is not supported by EXT:form and was dropped (install EXT:brain_form_plus for its "DoubleOptIn" finisher).');
+            return null;
+        }
+        if ($context->senderEmailIdentifier === null) {
+            $context->addWarning('Double opt-in configured, but no field is flagged as "sender email"; the double opt-in was dropped.');
+            return null;
+        }
+        $context->addWarning(sprintf('Double opt-in: finisher "%s" added with the subject "%s" and its default texts; check the texts of the confirmation mail in the form editor.', $context->options->doubleOptInFinisher, $context->options->doubleOptInSubject));
+        return [
+            'identifier' => $context->options->doubleOptInFinisher,
+            'options' => [
+                'recipientAddress' => '{' . $context->senderEmailIdentifier . '}',
+                'recipientName' => implode(' ', array_map(static fn(string $identifier): string => '{' . $identifier . '}', $context->senderNameIdentifiers)),
+                'subject' => $context->options->doubleOptInSubject,
+                'senderAddress' => $this->defaultSenderAddress($context),
+                'senderName' => $context->options->senderName,
+            ],
+        ];
     }
 
     /**

@@ -95,6 +95,26 @@ final class FinisherConverterTest extends TestCase
         self::assertStringContainsString('sender email', implode("\n", $context->getWarnings()));
     }
 
+    public function testOptinBecomesFirstFinisherWhenADoubleOptInFinisherIsAvailable(): void
+    {
+        $plugin = TestFactory::plugin([
+            'main' => ['optin' => '1'],
+            'receiver' => ['email' => 'team@site.test', 'subject' => 'Anmeldung'],
+        ]);
+        $options = new MigrationOptions(senderAddress: 'noreply@site.test', senderName: 'Site', doubleOptInFinisher: 'DoubleOptIn', doubleOptInSubject: 'Bitte bestätigen');
+        $context = TestFactory::context(null, $plugin, $options);
+        $context->senderEmailIdentifier = 'e_mail';
+        $context->senderNameIdentifiers = ['vorname'];
+
+        $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
+
+        self::assertSame(['DoubleOptIn', 'EmailToReceiver'], array_column($finishers, 'identifier'));
+        self::assertSame(
+            ['recipientAddress' => '{e_mail}', 'recipientName' => '{vorname}', 'subject' => 'Bitte bestätigen', 'senderAddress' => 'noreply@site.test', 'senderName' => 'Site'],
+            $finishers[0]['options'],
+        );
+    }
+
     public function testUnsupportedReceiverTypeAndOptinProduceWarnings(): void
     {
         $plugin = TestFactory::plugin([

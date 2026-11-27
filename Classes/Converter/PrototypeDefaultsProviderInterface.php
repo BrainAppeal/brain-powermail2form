@@ -17,4 +17,9 @@ interface PrototypeDefaultsProviderInterface
      * @return array<string, array<string, mixed>>|null
      */
     public function getFinisherFormEngineElements(string $finisherIdentifier): ?array;
+
+    /**
+     * Whether the prototype defines this finisher (prototypes.standard.finishersDefinition.<finisher>).
+     */
+    public function hasFinisher(string $finisherIdentifier): bool;
 }

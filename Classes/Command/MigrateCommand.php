@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BrainAppeal\Powermail2form\Command;
 
+use BrainAppeal\Powermail2form\Converter\PrototypeDefaultsProviderInterface;
 use BrainAppeal\Powermail2form\Domain\Dto\MigrationOptions;
 use BrainAppeal\Powermail2form\Domain\Dto\MigrationReportEntry;
 use BrainAppeal\Powermail2form\Repository\PowermailRepository;
@@ -23,6 +24,7 @@ final class MigrateCommand extends Command
     public function __construct(
         private readonly MigrationService $migrationService,
         private readonly PowermailRepository $powermailRepository,
+        private readonly PrototypeDefaultsProviderInterface $prototypeDefaults,
     ) {
         parent::__construct();
     }
@@ -46,6 +48,8 @@ final class MigrateCommand extends Command
             ->addOption('mime-types', null, InputOption::VALUE_REQUIRED, 'Comma separated allowed mime types for file upload elements', 'application/pdf,image/jpeg,image/png')
             ->addOption('default-receiver', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Receiver email address(es) for plugins without receiver (powermail used its TypoScript default receiver)')
             ->addOption('summary-label', null, InputOption::VALUE_REQUIRED, 'Label of the summary page created for powermail "confirmation page"', 'Summary')
+            ->addOption('optin-finisher', null, InputOption::VALUE_REQUIRED, 'Finisher identifier for powermail plugins with double opt-in. Default: "DoubleOptIn" if the finisher is available (EXT:brain_form_plus), "none" drops the double opt-in')
+            ->addOption('optin-subject', null, InputOption::VALUE_REQUIRED, 'Subject of the double opt-in confirmation mail', 'Please confirm your submission')
             ->addOption('storage', null, InputOption::VALUE_REQUIRED, 'EXT:form storage type identifier. The file based storage (YAML in file mounts) is deprecated since TYPO3 14.2; use "database"', 'database')
             ->addOption('storage-location', null, InputOption::VALUE_REQUIRED, 'Storage location (pid for database storage, folder like "1:/forms/" for file mounts)', '0')
             ->addOption('dump-dir', null, InputOption::VALUE_REQUIRED, 'Write every generated definition as <identifier>.form.yaml into this directory')
@@ -75,6 +79,15 @@ final class MigrateCommand extends Command
             return Command::INVALID;
         }
 
+        $doubleOptInFinisher = trim((string)($input->getOption('optin-finisher') ?? 'DoubleOptIn'));
+        if ($doubleOptInFinisher === 'none' || !$this->prototypeDefaults->hasFinisher($doubleOptInFinisher)) {
+            if ($input->getOption('optin-finisher') !== null && $doubleOptInFinisher !== 'none') {
+                $io->error(sprintf('The finisher "%s" (--optin-finisher) is not defined in the EXT:form prototype "standard".', $doubleOptInFinisher));
+                return Command::INVALID;
+            }
+            $doubleOptInFinisher = '';
+        }
+
         $options = new MigrationOptions(
             formUids: array_values(array_filter(array_map('intval', (array)$input->getOption('form')))),
             dryRun: (bool)$input->getOption('dry-run'),
@@ -88,6 +101,8 @@ final class MigrateCommand extends Command
             storage: (string)$input->getOption('storage'),
             storageLocation: (string)$input->getOption('storage-location'),
             summaryPageLabel: (string)$input->getOption('summary-label'),
+            doubleOptInFinisher: $doubleOptInFinisher,
+            doubleOptInSubject: trim((string)$input->getOption('optin-subject')),
             defaultReceivers: array_values(array_filter(array_map('trim', (array)$input->getOption('default-receiver')), static fn(string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)),
         );
 

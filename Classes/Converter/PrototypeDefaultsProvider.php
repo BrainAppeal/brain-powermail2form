@@ -26,6 +26,11 @@ final class PrototypeDefaultsProvider implements PrototypeDefaultsProviderInterf
         return is_array($elements) ? $elements : [];
     }
 
+    public function hasFinisher(string $finisherIdentifier): bool
+    {
+        return isset($this->loadPrototype()['finishersDefinition'][$finisherIdentifier]['implementationClassName']);
+    }
+
     /**
      * @return array<string, mixed>
      */

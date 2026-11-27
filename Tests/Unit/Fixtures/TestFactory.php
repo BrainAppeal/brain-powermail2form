@@ -96,6 +96,11 @@ final class TestFactory
             {
                 return null;
             }
+
+            public function hasFinisher(string $finisherIdentifier): bool
+            {
+                return false;
+            }
         };
     }
 
