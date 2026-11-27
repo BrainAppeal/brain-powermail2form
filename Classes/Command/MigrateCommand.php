@@ -49,6 +49,7 @@ final class MigrateCommand extends Command
             ->addOption('default-receiver', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Receiver email address(es) for plugins without receiver (powermail used its TypoScript default receiver)')
             ->addOption('summary-label', null, InputOption::VALUE_REQUIRED, 'Label of the summary page created for powermail "confirmation page"', 'Summary')
             ->addOption('optin-finisher', null, InputOption::VALUE_REQUIRED, 'Finisher identifier for powermail plugins with double opt-in. Default: "DoubleOptIn" if the finisher is available (EXT:brain_form_plus), "none" drops the double opt-in')
+            ->addOption('results-finisher', null, InputOption::VALUE_REQUIRED, 'Finisher identifier that stores the submissions (powermail stored every mail). Default: "FormToDatabase" if the finisher is available (EXT:form_to_database), "none" adds no such finisher')
             ->addOption('optin-subject', null, InputOption::VALUE_REQUIRED, 'Subject of the double opt-in confirmation mail', 'Please confirm your submission')
             ->addOption('storage', null, InputOption::VALUE_REQUIRED, 'EXT:form storage type identifier. The file based storage (YAML in file mounts) is deprecated since TYPO3 14.2; use "database"', 'database')
             ->addOption('storage-location', null, InputOption::VALUE_REQUIRED, 'Storage location (pid for database storage, folder like "1:/forms/" for file mounts)', '0')
@@ -88,6 +89,15 @@ final class MigrateCommand extends Command
             $doubleOptInFinisher = '';
         }
 
+        $resultsFinisher = trim((string)($input->getOption('results-finisher') ?? 'FormToDatabase'));
+        if ($resultsFinisher === 'none' || !$this->prototypeDefaults->hasFinisher($resultsFinisher)) {
+            if ($input->getOption('results-finisher') !== null && $resultsFinisher !== 'none') {
+                $io->error(sprintf('The finisher "%s" (--results-finisher) is not defined in the EXT:form prototype "standard".', $resultsFinisher));
+                return Command::INVALID;
+            }
+            $resultsFinisher = '';
+        }
+
         $options = new MigrationOptions(
             formUids: array_values(array_filter(array_map('intval', (array)$input->getOption('form')))),
             dryRun: (bool)$input->getOption('dry-run'),
@@ -102,11 +112,18 @@ final class MigrateCommand extends Command
             storageLocation: (string)$input->getOption('storage-location'),
             summaryPageLabel: (string)$input->getOption('summary-label'),
             doubleOptInFinisher: $doubleOptInFinisher,
+            resultsFinisher: $resultsFinisher,
             doubleOptInSubject: trim((string)$input->getOption('optin-subject')),
             defaultReceivers: array_values(array_filter(array_map('trim', (array)$input->getOption('default-receiver')), static fn(string $address): bool => filter_var($address, FILTER_VALIDATE_EMAIL) !== false)),
         );
 
         $io->title($options->dryRun ? 'powermail => EXT:form migration (dry run)' : 'powermail => EXT:form migration');
+        $io->writeln(sprintf(
+            ' Submissions: %s',
+            $options->resultsFinisher !== ''
+                ? sprintf('every form with a plugin gets the finisher "%s" (powermail stored every mail).', $options->resultsFinisher)
+                : 'not stored in the database (powermail stored every mail; install EXT:form_to_database for its "FormToDatabase" finisher).'
+        ));
 
         $report = $this->migrationService->migrate($options, static function (MigrationReportEntry $entry) use ($io): void {
             $io->writeln(sprintf(

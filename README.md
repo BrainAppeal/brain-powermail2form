@@ -40,6 +40,7 @@ replaces their FlexForm; the powermail records themselves are not touched.
 | `--upload-folder` | `saveToFileMount` of file upload elements (default `1:/user_upload/`) |
 | `--mime-types` | Allowed mime types of file upload elements (default `application/pdf,image/jpeg,image/png`) |
 | `--optin-finisher`, `--optin-subject` | Finisher identifier for plugins with double opt-in (default `DoubleOptIn` when available, `none` drops it) and the subject of the confirmation mail (default `Please confirm your submission`) |
+| `--results-finisher` | Finisher that stores the submissions, added to every form with a plugin (default `FormToDatabase` when available, i.e. [form_to_database](https://github.com/liquidlight/typo3-form-to-database) is installed; `none` adds no finisher). powermail stored every mail in the database |
 | `--summary-label` | Label of the summary page created for powermail's "confirmation page" (default `Summary`) |
 | `--storage`, `--storage-location` | EXT:form storage type and location (default `database`, `0`). The file based storage is deprecated since TYPO3 14.2, keep `database` |
 | `--dump-dir` | Write every definition as `<identifier>.form.yaml` |
@@ -108,6 +109,7 @@ The plugin settings are converted into finishers:
 | Receiver: email list, name, subject, body, attachment | `EmailToReceiver` (`recipients`, `subject`, `message`, `attachUploads`); reply-to = the field flagged as "sender email", name = all fields flagged as "sender name" joined with a space |
 | Sender: email, name, subject, body, attachment | `EmailToSender` to the field flagged as "sender email" |
 | Double opt-in | `DoubleOptIn` as first finisher (recipient = the field flagged as "sender email", sender = the sender of the mail to the user) if the finisher is available, i.e. EXT:brain_form_plus is installed; otherwise dropped with a warning. The mail text of powermail comes from its template and is not migrated: the finisher uses its default texts |
+| Mails stored in the database | `FormToDatabase` (EXT:form_to_database) if the finisher is available, after the double opt-in; the stored powermail mails themselves are not migrated |
 | Thank you page: redirect (`t3://page?uid=…`) | `Redirect` |
 | Thank you page: text (no redirect) | `Confirmation` |
 

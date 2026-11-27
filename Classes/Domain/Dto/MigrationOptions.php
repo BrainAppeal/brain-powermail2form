@@ -19,6 +19,7 @@ final readonly class MigrationOptions
      * @param list<int> $formUids Restrict migration to these powermail form uids (empty = all)
      * @param list<string> $allowedMimeTypes
      * @param list<string> $defaultReceivers Receiver addresses for plugins without receiver (powermail TypoScript default)
+     * @param string $resultsFinisher Identifier of a finisher storing the submissions (EXT:form_to_database "FormToDatabase"), empty = not available
      * @param string $doubleOptInFinisher Identifier of a double opt-in finisher (EXT:brain_form_plus "DoubleOptIn"), empty = not available
      */
     public function __construct(
@@ -37,5 +38,6 @@ final readonly class MigrationOptions
         public array $defaultReceivers = [],
         public string $doubleOptInFinisher = '',
         public string $doubleOptInSubject = 'Please confirm your submission',
+        public string $resultsFinisher = '',
     ) {}
 }

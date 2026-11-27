@@ -36,6 +36,10 @@ final readonly class FinisherConverter
                 $finishers[] = $doubleOptInFinisher;
             }
         }
+        if ($context->options->resultsFinisher !== '') {
+            // powermail stores every mail; after the double opt-in, so only confirmed submissions are stored
+            $finishers[] = ['identifier' => $context->options->resultsFinisher];
+        }
         $receiverFinisher = $this->buildReceiverFinisher($plugin, $context);
         if ($receiverFinisher !== null) {
             $finishers[] = $receiverFinisher;

@@ -102,14 +102,16 @@ final class FinisherConverterTest extends TestCase
             'receiver' => ['email' => 'team@site.test', 'subject' => 'Anmeldung'],
             'sender' => ['email' => 'newsletter@site.test', 'name' => 'Newsletter'],
         ]);
-        $options = new MigrationOptions(senderAddress: 'noreply@site.test', senderName: 'Site', doubleOptInFinisher: 'DoubleOptIn', doubleOptInSubject: 'Bitte bestätigen');
+        $options = new MigrationOptions(senderAddress: 'noreply@site.test', senderName: 'Site', doubleOptInFinisher: 'DoubleOptIn', doubleOptInSubject: 'Bitte bestätigen', resultsFinisher: 'FormToDatabase');
         $context = TestFactory::context(null, $plugin, $options);
         $context->senderEmailIdentifier = 'e_mail';
         $context->senderNameIdentifiers = ['vorname'];
 
         $finishers = (new FinisherConverter(new MarkerReplacer()))->convert($context);
 
-        self::assertSame(['DoubleOptIn', 'EmailToReceiver'], array_column($finishers, 'identifier'));
+        // submissions are stored after the confirmation and before the mails are sent
+        self::assertSame(['DoubleOptIn', 'FormToDatabase', 'EmailToReceiver'], array_column($finishers, 'identifier'));
+        self::assertSame(['identifier' => 'FormToDatabase'], $finishers[1]);
         self::assertSame(
             ['recipientAddress' => '{e_mail}', 'recipientName' => '{vorname}', 'subject' => 'Bitte bestätigen', 'senderAddress' => 'newsletter@site.test', 'senderName' => 'Newsletter'],
             $finishers[0]['options'],
