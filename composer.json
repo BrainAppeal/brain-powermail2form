@@ -15,10 +15,9 @@
   },
   "authors": [
     {
-      "name": "Brain Appeal",
-      "role": "Company",
-      "email": "dev-admin@brain-appeal.com",
-      "homepage": "https://www.brain-appeal.com/"
+      "name": "Brain Appeal GmbH",
+      "email": "info@brain-appeal.com",
+      "homepage": "https://www.brain-appeal.com"
     }
   ],
   "keywords": [
@@ -27,7 +26,11 @@
     "form",
     "migration"
   ],
-  "homepage": "https://www.brain-appeal.com/",
+  "homepage": "https://github.com/BrainAppeal/brain-powermail2form",
+  "support": {
+    "issues": "https://github.com/BrainAppeal/brain-powermail2form/issues",
+    "source": "https://github.com/BrainAppeal/brain-powermail2form"
+  },
   "autoload": {
     "psr-4": {
       "BrainAppeal\\Powermail2form\\": "Classes/"

@@ -1,5 +1,8 @@
 # brain_powermail2form – powermail → EXT:form migration
 
+[![TYPO3 14](https://img.shields.io/badge/TYPO3-14-orange.svg)](https://get.typo3.org/version/14)
+[![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-blue.svg)](LICENSE.txt)
+
 Migrates powermail forms (`tx_powermail_domain_model_form/page/field`) and powermail plugins
 (`tt_content.CType = powermail_pi1`) to TYPO3 EXT:form definitions and EXT:form plugins
 (`CType = form_formframework`).
@@ -10,8 +13,20 @@ the current TYPO3 core. Form definitions are written through
 `FormPersistenceManagerInterface`, so every registered EXT:form storage adapter can be used
 (core database storage, file mounts, third-party adapters).
 
+## Installation
+
 Requirements: TYPO3 14.3, EXT:form. Target forms are written as `form_definition` records
 by default (`--storage=database`).
+
+```bash
+composer require brainappeal/brain-powermail2form
+```
+
+Optional: [brain_form_plus](https://github.com/BrainAppeal/brain-form-plus) migrates the
+translations of the powermail forms, the field settings (mandatory, CSS classes, autocomplete)
+and double opt-in;
+[form_to_database](https://github.com/liquidlight/typo3-form-to-database) stores the
+submissions in the database like powermail did.
 
 ## Usage
 
@@ -165,7 +180,17 @@ and compare the dumped definitions (`--dump-dir`) before migrating for real.
 
 ## Development
 
+Run from the root of a TYPO3 project that has the extension in `packages/brain_powermail2form`:
+
 ```bash
 vendor/bin/phpunit -c packages/brain_powermail2form/phpunit.xml
 vendor/bin/phpstan analyse -c .phpstan.neon packages/brain_powermail2form
 ```
+
+## License
+
+brain_powermail2form is free software, licensed under the GNU General Public License, version 2
+or (at your option) any later version. See [LICENSE.txt](LICENSE.txt).
+
+Developed by [Brain Appeal GmbH](https://www.brain-appeal.com). Bug reports and pull requests
+are welcome in the [issue tracker](https://github.com/BrainAppeal/brain-powermail2form/issues).
